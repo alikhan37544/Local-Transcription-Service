@@ -1,0 +1,85 @@
+{
+  "rabbit_version": "3.13",
+  "users": [
+    {
+      "name": "transcription",
+      "password_hash": "0bXh+NDs0omUKrH2TGjJ6eVE5YAPy2UVoa+HjWCm31OB0k5K",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "transcription",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "queues": [
+    {
+      "name": "transcription.tasks.queue",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 3600000,
+        "x-dead-letter-exchange": "transcription.tasks.dlx",
+        "x-max-priority": 15
+      }
+    },
+    {
+      "name": "transcription.tasks.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "transcription.tasks",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "transcription.results",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false
+    },
+    {
+      "name": "transcription.tasks.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false
+    }
+  ],
+  "bindings": [
+    {
+      "source": "transcription.tasks",
+      "vhost": "/",
+      "destination": "transcription.tasks.queue",
+      "destination_type": "queue",
+      "routing_key": "transcribe",
+      "arguments": {}
+    },
+    {
+      "source": "transcription.tasks.dlx",
+      "vhost": "/",
+      "destination": "transcription.tasks.dlq",
+      "destination_type": "queue",
+      "routing_key": "",
+      "arguments": {}
+    }
+  ]
+}

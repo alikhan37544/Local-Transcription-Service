@@ -1,0 +1,19 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl docker.io \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements-supervisor.txt .
+RUN pip install --no-cache-dir -r requirements-supervisor.txt
+
+COPY supervisor.py /app/
+
+RUN chmod +x /app/supervisor.py
+
+CMD ["python", "/app/supervisor.py"]

@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-05-16T00:00:00.000Z" agent="opencode" version="24.0.0" type="device">
+  <diagram id="architecture-overview" name="System Architecture">
+    <mxGraphModel dx="1920" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ==================== TITLES ==================== -->
+        <mxCell id="title" value="Local Transcription Service - System Architecture" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="20" width="600" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== LAYER BACKGROUNDS ==================== -->
+        <mxCell id="layer-client" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="1520" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-client-label" value="CLIENT LAYER" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="85" width="120" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="layer-proxy" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="220" width="1520" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-proxy-label" value="EDGE / PROXY LAYER" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="225" width="150" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="layer-api" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="360" width="1520" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-api-label" value="API GATEWAY LAYER (FastAPI)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="365" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="layer-broker" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="540" width="1520" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-broker-label" value="MESSAGE BROKER &amp; CACHE LAYER" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="545" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="layer-worker" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="700" width="1520" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-worker-label" value="GPU INFERENCE WORKER LAYER (Self-Healing)" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="705" width="300" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="layer-storage" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="920" width="1520" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-storage-label" value="PERSISTENT STORAGE LAYER" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="925" width="190" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="layer-monitoring" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1e3a5f;strokeColor=#2d5a8b;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1060" width="1520" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="layer-monitoring-label" value="MONITORING &amp; OBSERVABILITY" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#60a5fa;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1065" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== CLIENT LAYER ==================== -->
+        <mxCell id="browser" value="Web Browser" style="shape=mxgraph.office.servers.browser;html=1;fillColor=#3b82f6;strokeColor=#2563eb;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="200" y="110" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rest-client" value="REST Client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6366f1;strokeColor=#4f46e5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="110" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cli-client" value="CLI / API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6366f1;strokeColor=#4f46e5;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="600" y="110" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== PROXY LAYER ==================== -->
+        <mxCell id="nginx" value="Nginx&#xa;Reverse Proxy" style="shape=mxgraph.office.servers.firewall;html=1;fillColor=#10b981;strokeColor=#059669;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="250" width="140" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rate-limiter" value="Rate Limiter&#xa;SSL/TLS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#059669;strokeColor=#047857;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="550" y="250" width="140" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== API GATEWAY LAYER ==================== -->
+        <mxCell id="fastapi" value="FastAPI Gateway&#xa;:8000" style="shape=mxgraph.office.servers.application_server;html=1;fillColor=#f59e0b;strokeColor=#d97706;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="390" width="160" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="auth" value="JWT Auth&#xa;Middleware" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d97706;strokeColor=#b45309;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="350" y="390" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="upload-handler" value="Upload Handler&#xa;Validation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d97706;strokeColor=#b45309;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="350" y="460" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="task-router" value="Task Router&#xa;Publisher" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d97706;strokeColor=#b45309;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="530" y="390" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ws-handler" value="WebSocket&#xa;Handler" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d97706;strokeColor=#b45309;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="530" y="460" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="prometheus-metrics" value="Prometheus&#xa;Metrics" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d97706;strokeColor=#b45309;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="390" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cors" value="CORS&#xa;Middleware" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d97706;strokeColor=#b45309;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="460" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== BROKER LAYER ==================== -->
+        <mxCell id="rabbitmq" value="RabbitMQ&#xa;Message Broker&#xa;:5672" style="shape=mxgraph.office.servers.message_queue;html=1;fillColor=#8b5cf6;strokeColor=#7c3aed;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="200" y="570" width="160" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="redis" value="Redis&#xa;Cache &amp; State&#xa;:6379" style="shape=mxgraph.office.servers.database;html=1;fillColor=#ef4444;strokeColor=#dc2626;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="570" width="160" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="queue-tasks" value="Queue:&#xa;transcription.tasks&#xa;(Priority + DLX)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#7c3aed;strokeColor=#6d28d9;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="200" y="570" width="160" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dlq" value="Dead Letter Queue&#xa;transcription.tasks.dlq" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#6d28d9;strokeColor=#5b21b6;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="680" y="570" width="160" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== WORKER LAYER ==================== -->
+        <mxCell id="supervisor" value="Self-Healing&#xa;Supervisor&#xa;Docker API" style="shape=mxgraph.office.servers.application_server;html=1;fillColor=#ec4899;strokeColor=#db2777;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="730" width="140" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="worker-1" value="GPU Worker 1&#xa;Whisper Inference&#xa;CUDA :0" style="shape=mxgraph.office.servers.server;html=1;fillColor=#06b6d4;strokeColor=#0891b2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="380" y="730" width="160" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="worker-2" value="GPU Worker 2&#xa;(Scale-out)&#xa;CUDA :1" style="shape=mxgraph.office.servers.server;html=1;fillColor=#06b6d4;strokeColor=#0891b2;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="600" y="730" width="160" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="vram-mgr" value="VRAM Manager&#xa;Force Clear&#xa;Cache Control" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0891b2;strokeColor=#0e7490;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="730" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="recovery-mgr" value="Recovery Manager&#xa;Retry + Circuit Breaker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0891b2;strokeColor=#0e7490;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="800" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="health-checker" value="Health Checker&#xa;GPU Temp / Memory / Disk" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0891b2;strokeColor=#0e7490;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="730" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="whisper-engine" value="Whisper Engine&#xa;faster-whisper&#xa;int8 quantized" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0891b2;strokeColor=#0e7490;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="800" width="160" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== STORAGE LAYER ==================== -->
+        <mxCell id="uploads-vol" value="Uploads Volume&#xa;/data/uploads" style="shape=mxgraph.office.servers.storage;html=1;fillColor=#64748b;strokeColor=#475569;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="200" y="950" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="results-vol" value="Results Volume&#xa;/data/results" style="shape=mxgraph.office.servers.storage;html=1;fillColor=#64748b;strokeColor=#475569;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="950" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="models-vol" value="Models Cache&#xa;/models" style="shape=mxgraph.office.servers.storage;html=1;fillColor=#64748b;strokeColor=#475569;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="600" y="950" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rabbitmq-data" value="RabbitMQ Data&#xa;/var/lib/rabbitmq" style="shape=mxgraph.office.servers.storage;html=1;fillColor=#64748b;strokeColor=#475569;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="800" y="950" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="redis-data" value="Redis Data&#xa;/data" style="shape=mxgraph.office.servers.storage;html=1;fillColor=#64748b;strokeColor=#475569;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="950" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== MONITORING LAYER ==================== -->
+        <mxCell id="prometheus" value="Prometheus&#xa;:9090" style="shape=mxgraph.office.servers.database;html=1;fillColor=#f97316;strokeColor=#ea580c;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="1090" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grafana" value="Grafana&#xa;Dashboards&#xa;:3001" style="shape=mxgraph.office.servers.application_server;html=1;fillColor=#f97316;strokeColor=#ea580c;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1090" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="webhook" value="Webhook&#xa;Notifications" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ea580c;strokeColor=#c2410c;fontColor=#FFFFFF;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="650" y="1090" width="140" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ARROWS / CONNECTIONS ==================== -->
+        <!-- Client to Nginx -->
+        <mxCell id="arrow-1" value="HTTP/HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#60a5fa;strokeWidth=2;fontSize=10;fontColor=#60a5fa;" edge="1" source="browser" target="nginx" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-2" value="REST" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#60a5fa;strokeWidth=2;fontSize=10;fontColor=#60a5fa;" edge="1" source="rest-client" target="nginx" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Nginx to FastAPI -->
+        <mxCell id="arrow-3" value="Proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#10b981;strokeWidth=2;fontSize=10;fontColor=#10b981;" edge="1" source="nginx" target="fastapi" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- FastAPI internal -->
+        <mxCell id="arrow-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f59e0b;strokeWidth=1;" edge="1" source="fastapi" target="auth" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f59e0b;strokeWidth=1;" edge="1" source="fastapi" target="upload-handler" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f59e0b;strokeWidth=1;" edge="1" source="fastapi" target="task-router" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f59e0b;strokeWidth=1;" edge="1" source="fastapi" target="ws-handler" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- FastAPI to Broker -->
+        <mxCell id="arrow-8" value="Publish Tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8b5cf6;strokeWidth=2;fontSize=10;fontColor=#8b5cf6;" edge="1" source="task-router" target="rabbitmq" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-9" value="Cache/State" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ef4444;strokeWidth=2;fontSize=10;fontColor=#ef4444;" edge="1" source="fastapi" target="redis" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- RabbitMQ to Workers -->
+        <mxCell id="arrow-10" value="Consume Tasks&#xa;(AMQP)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8b5cf6;strokeWidth=2;fontSize=10;fontColor=#8b5cf6;" edge="1" source="rabbitmq" target="worker-1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-11" value="Consume" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#8b5cf6;strokeWidth=2;fontSize=10;fontColor=#8b5cf6;" edge="1" source="rabbitmq" target="worker-2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Workers to Redis -->
+        <mxCell id="arrow-12" value="Heartbeat&#xa;Task State" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ef4444;strokeWidth=2;fontSize=10;fontColor=#ef4444;" edge="1" source="worker-1" target="redis" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Supervisor to Workers -->
+        <mxCell id="arrow-13" value="Monitor&#xa;Restart" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ec4899;strokeWidth=2;fontSize=10;fontColor=#ec4899;" edge="1" source="supervisor" target="worker-1" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-14" value="Monitor&#xa;Restart" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ec4899;strokeWidth=2;fontSize=10;fontColor=#ec4899;" edge="1" source="supervisor" target="worker-2" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Supervisor to Redis -->
+        <mxCell id="arrow-15" value="Check&#xa;Heartbeat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#ef4444;strokeWidth=2;fontSize=10;fontColor=#ef4444;" edge="1" source="supervisor" target="redis" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Workers to Storage -->
+        <mxCell id="arrow-16" value="Read Audio" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=2;fontSize=10;fontColor=#64748b;" edge="1" source="worker-1" target="uploads-vol" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-17" value="Write Results" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=2;fontSize=10;fontColor=#64748b;" edge="1" source="worker-1" target="results-vol" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-18" value="Load Models" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748b;strokeWidth=2;fontSize=10;fontColor=#64748b;" edge="1" source="worker-1" target="models-vol" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Monitoring connections -->
+        <mxCell id="arrow-19" value="Scrape" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f97316;strokeWidth=2;fontSize=10;fontColor=#f97316;" edge="1" source="prometheus" target="fastapi" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-20" value="Query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f97316;strokeWidth=2;fontSize=10;fontColor=#f97316;" edge="1" source="grafana" target="prometheus" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="arrow-21" value="Alert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#f97316;strokeWidth=2;fontSize=10;fontColor=#f97316;" edge="1" source="supervisor" target="webhook" parent="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== SELF-HEALING FLOW CALLOUT ==================== -->
+        <mxCell id="callout-bg" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1c1917;strokeColor=#dc2626;arcSize=4;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="700" width="280" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="callout-title" value="SELF-HEALING CASCADE" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;fontStyle=1;fontColor=#ef4444;" vertex="1" parent="1">
+          <mxGeometry x="1280" y="710" width="220" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-1" value="1. Task fails (OOM/Corrupt)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="750" width="220" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-2" value="2. Worker catches error, clears VRAM" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="775" width="240" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-3" value="3. Retry task (up to 3 attempts)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="800" width="220" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-4" value="4. If still failing: exit(1)" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="825" width="180" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-5" value="5. Supervisor detects crash" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="850" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-6" value="6. Force VRAM clear via temp container" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="875" width="250" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-7" value="7. Restart worker container" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="900" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step-8" value="8. Escalate if &gt;5 restarts in 5min" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=11;fontColor=#fca5a5;" vertex="1" parent="1">
+          <mxGeometry x="1270" y="925" width="230" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="arrow-flow" value="" style="shape=flexArrow;endArrow=classic;html=1;fillColor=#dc2626;strokeColor=#b91c1c;" edge="1" parent="1">
+          <mxGeometry width="20" height="20" relative="1" as="geometry">
+            <mxPoint x="1260" y="755" as="sourcePoint" />
+            <mxPoint x="1260" y="930" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="message-flow" name="Message Flow Sequence">
+    <mxGraphModel dx="1920" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="seq-title" value="Task Processing Message Flow" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=20;fontStyle=1;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="550" y="20" width="400" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Lifelines -->
+        <mxCell id="ll-client" value="Client" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#3b82f6;strokeColor=#2563eb;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="100" y="80" width="120" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll-nginx" value="Nginx" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#10b981;strokeColor=#059669;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="300" y="80" width="120" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll-api" value="FastAPI Gateway" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f59e0b;strokeColor=#d97706;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="80" width="140" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll-rabbitmq" value="RabbitMQ" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#8b5cf6;strokeColor=#7c3aed;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="720" y="80" width="120" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll-redis" value="Redis" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ef4444;strokeColor=#dc2626;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="920" y="80" width="100" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll-worker" value="GPU Worker" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#06b6d4;strokeColor=#0891b2;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="80" width="120" height="700" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll-storage" value="Storage" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#64748b;strokeColor=#475569;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="80" width="100" height="700" as="geometry" />
+        </mxCell>
+
+        <!-- Messages -->
+        <mxCell id="msg-1" value="1. POST /api/v1/uploads (audio file)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#60a5fa;strokeWidth=2;fontSize=11;fontColor=#60a5fa;" edge="1" source="ll-client" target="ll-nginx" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="300" y="180" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-2" value="2. Proxy to API" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#6ee7b7;strokeWidth=2;fontSize=11;fontColor=#6ee7b7;" edge="1" source="ll-nginx" target="ll-api" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="210" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-3" value="3. Validate &amp; save file" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;" edge="1" source="ll-api" target="ll-storage" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1300" y="240" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-4" value="4. Return file_id" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;dashed=1;" edge="1" source="ll-storage" target="ll-api" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="640" y="270" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-5" value="5. POST /api/v1/transcriptions {file_id, options}" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#60a5fa;strokeWidth=2;fontSize=11;fontColor=#60a5fa;" edge="1" source="ll-client" target="ll-api" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="310" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-6" value="6. Create task, store in Redis" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;" edge="1" source="ll-api" target="ll-redis" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="920" y="340" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-7" value="7. Publish to RabbitMQ queue" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;" edge="1" source="ll-api" target="ll-rabbitmq" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="720" y="370" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-8" value="8. Return task_id" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;dashed=1;" edge="1" source="ll-api" target="ll-client" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="400" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-9" value="9. Consume task from queue" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#a78bfa;strokeWidth=2;fontSize=11;fontColor=#a78bfa;" edge="1" source="ll-rabbitmq" target="ll-worker" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="440" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-10" value="10. Read audio file" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#22d3ee;strokeWidth=2;fontSize=11;fontColor=#22d3ee;" edge="1" source="ll-worker" target="ll-storage" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1300" y="470" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-11" value="11. Run Whisper inference (GPU)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#22d3ee;strokeWidth=2;fontSize=11;fontColor=#22d3ee;" edge="1" source="ll-worker" target="ll-worker" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1160" y="510" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-12" value="12. Update progress in Redis" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#22d3ee;strokeWidth=2;fontSize=11;fontColor=#22d3ee;" edge="1" source="ll-worker" target="ll-redis" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="540" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-13" value="13. Save transcription result" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#22d3ee;strokeWidth=2;fontSize=11;fontColor=#22d3ee;" edge="1" source="ll-worker" target="ll-storage" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1300" y="570" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-14" value="14. ACK message, update status" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#22d3ee;strokeWidth=2;fontSize=11;fontColor=#22d3ee;" edge="1" source="ll-worker" target="ll-rabbitmq" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1100" y="600" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-15" value="15. WS: task completed" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;dashed=1;" edge="1" source="ll-api" target="ll-client" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="640" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-16" value="16. GET /api/v1/transcriptions/{id}/result" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#60a5fa;strokeWidth=2;fontSize=11;fontColor=#60a5fa;" edge="1" source="ll-client" target="ll-api" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="500" y="680" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="msg-17" value="17. Return transcription text" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#fbbf24;strokeWidth=2;fontSize=11;fontColor=#fbbf24;dashed=1;" edge="1" source="ll-api" target="ll-client" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="100" y="720" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

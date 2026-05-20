@@ -1,0 +1,354 @@
+x-common-env: &common-env
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_DB: 0
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: 5672
+  RABBITMQ_USER: ${RABBITMQ_USER:-transcription}
+  RABBITMQ_PASS: ${RABBITMQ_PASS:-change_me_in_production}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+
+x-gpu-resources: &gpu-resources
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu]
+
+services:
+  # ==========================================
+  # API GATEWAY - FastAPI
+  # ==========================================
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+      args:
+        BUILD_ENV: ${BUILD_ENV:-production}
+    container_name: transcription-api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      <<: *common-env
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_production}
+      JWT_EXPIRY: ${JWT_EXPIRY:-3600}
+      MAX_UPLOAD_SIZE_MB: ${MAX_UPLOAD_SIZE_MB:-500}
+      ALLOWED_AUDIO_FORMATS: "wav,mp3,m4a,flac,ogg,aac,wma"
+      STORAGE_PATH: /data
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    volumes:
+      - uploads:/data/uploads
+      - ./api-gateway/app:/app/app:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - frontend-net
+      - backend-net
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 4G
+
+  # ==========================================
+  # MESSAGE BROKER - RabbitMQ (primary)
+  # ==========================================
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: transcription-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-transcription}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-change_me_in_production}
+      RABBITMQ_DEFAULT_VHOST: /
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./broker/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./broker/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - backend-net
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+
+  # ==========================================
+  # CACHE & RATE LIMITING - Redis
+  # ==========================================
+  redis:
+    image: redis:7.2-alpine
+    container_name: transcription-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: >
+      redis-server
+      --maxmemory 4gb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+      --save 60 1000
+    volumes:
+      - redis_data:/data
+      - ./broker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - backend-net
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4G
+
+  # ==========================================
+  # INFERENCE WORKERS - GPU Transcription
+  # ==========================================
+  worker-transcription:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile
+      args:
+        CUDA_VERSION: ${CUDA_VERSION:-12.4.1}
+    container_name: transcription-worker
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      WORKER_ID: worker-1
+      WORKER_TYPE: transcription
+      MODEL_NAME: ${TRANSCRIPTION_MODEL:-openai/whisper-large-v3-turbo}
+      MODEL_QUANTIZATION: ${MODEL_QUANTIZATION:-int8}
+      BATCH_SIZE: ${WORKER_BATCH_SIZE:-4}
+      MAX_AUDIO_LENGTH_SEC: ${MAX_AUDIO_LENGTH_SEC:-7200}
+      VRAM_RESERVE_MB: ${VRAM_RESERVE_MB:-2048}
+      OOM_RECOVERY_ATTEMPTS: ${OOM_RECOVERY_ATTEMPTS:-3}
+      TASK_TTL_SEC: ${TASK_TTL_SEC:-3600}
+      HEARTBEAT_INTERVAL_SEC: ${HEARTBEAT_INTERVAL_SEC:-5}
+      STORAGE_PATH: /data
+      CUDA_VISIBLE_DEVICES: "0"
+      PYTORCH_CUDA_ALLOC_CONF: "expandable_segments:True,max_split_size_mb:128"
+    volumes:
+      - uploads:/data/uploads:ro
+      - models_cache:/models
+      - worker_state:/app/state
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from utils.health import check; check()"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+      - backend-net
+    <<: *gpu-resources
+    deploy:
+      resources:
+        limits:
+          cpus: "8.0"
+          memory: 32G
+        reservations:
+          memory: 16G
+
+  # Scale workers for parallel processing (uncomment for multi-GPU)
+  # worker-transcription-2:
+  #   extends: worker-transcription
+  #   container_name: transcription-worker-2
+  #   environment:
+  #     <<: *common-env
+  #     WORKER_ID: worker-2
+  #     CUDA_VISIBLE_DEVICES: "1"
+
+  # ==========================================
+  # FRONTEND - React + Vite
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+        VITE_WS_URL: ${VITE_WS_URL:-ws://localhost:8000}
+    container_name: transcription-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    networks:
+      - frontend-net
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ==========================================
+  # REVERSE PROXY - Nginx
+  # ==========================================
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: transcription-nginx
+    restart: unless-stopped
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - nginx_logs:/var/log/nginx
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    networks:
+      - frontend-net
+      - backend-net
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  # ==========================================
+  # MONITORING - Prometheus
+  # ==========================================
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: transcription-prometheus
+    restart: unless-stopped
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.enable-lifecycle"
+    networks:
+      - backend-net
+    profiles:
+      - monitoring
+
+  # ==========================================
+  # MONITORING - Grafana
+  # ==========================================
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: transcription-grafana
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    networks:
+      - backend-net
+    profiles:
+      - monitoring
+
+  # ==========================================
+  # SELF-HEALING SUPERVISOR
+  # ==========================================
+  worker-supervisor:
+    build:
+      context: ./workers
+      dockerfile: Dockerfile.supervisor
+    container_name: transcription-supervisor
+    restart: unless-stopped
+    environment:
+      <<: *common-env
+      SUPERVISOR_CHECK_INTERVAL: ${SUPERVISOR_CHECK_INTERVAL:-10}
+      SUPERVISOR_MAX_RESTARTS: ${SUPERVISOR_MAX_RESTARTS:-5}
+      SUPERVISOR_RESTART_WINDOW: ${SUPERVISOR_RESTART_WINDOW:-300}
+      SUPERVISOR_COOLDOWN_SEC: ${SUPERVISOR_COOLDOWN_SEC:-30}
+      VRAM_CLEAR_ON_CRASH: "true"
+      NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - worker_state:/state
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - backend-net
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+
+volumes:
+  uploads:
+    driver: local
+  models_cache:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  redis_data:
+    driver: local
+  worker_state:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  nginx_logs:
+    driver: local
+
+networks:
+  frontend-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/24
+  backend-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/24
+    internal: true
